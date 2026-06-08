@@ -7,11 +7,27 @@ on:
     branches: [main]
 
 jobs:
+  # Dependency-free job: exercises the package using only the Python standard
+  # library so it keeps working even if third-party test tooling is unavailable.
+  unittest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run standard-library unittest suite
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
+
+  # Full job: installs dev dependencies and runs the pytest suite plus linting.
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12"]
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
